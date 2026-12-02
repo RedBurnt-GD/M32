@@ -1,0 +1,69 @@
+Informe: M32
+Julian Manuel Ramos Ramos
+
+Introducción:
+M32 es un juego multijugador inspirado en la época Atari hecho con el paquete HTML (HTML, JS, CSS) ubicado en un tablero cuadrado toroidal con una cantidad de teclas customizable. El objetivo del juego es ser el jugador que recolecte la mayor cantidad de puntos en un tiempo también customizable. El programa usa la mecánica shine como principal, junto con pseudo-mecánicas (mecánicas parecidas pero no iguales a las dadas en clase) secundarias del modo Walk y Match.
+
+Objetivos del programa:
+
+Permitir que el tablero se despliegue de un tamaño n x n (n >= 2), con rendimiento y visibilidad despreciables.
+Permitir modos de 2 o 3 jugadores.
+Crear un tablero toroidal al estilo pacman en el cual izquierda es derecha y arriba es abajo
+Hacer que el movimiento fuese lo más fluido posible por metodos de optimizacion
+Crear la mecánica del “choque primitivo” en la cual dos jugadores que se tocan regresan a sus tableros originales
+Permitir customizar el tiempo de aparición y descomposición de los puntos, así como el tiempo temporizado de partida.
+Permitir customizar los colores de los jugadores para ofrecer una experiencia más inmersiva.
+
+Variables customizables:
+
+canTouch: bool: Permite que dos jugadores habiten la misma casilla
+timeLeft: int: Si timeLimit = true, es el tiempo del temporizador en segundos. Poner positivo
+timeLimit: bool: Dicta si el juego tendrá un tiempo límite o no
+pointSpawnTime: int: El tiempo en ms que tarda un punto en aparecer después del otro. Poner positivo
+pointExpirationDate: int: El tiempo en segundos que tarda un punto en morir. Poner positivo
+allow3Players: bool: Permite que hayan dos jugadores en vez de 3 (el tercer jugador se mueve usando IJKL)
+boardSize: int: La cantidad de casillas que tiene el tablero. Poner positivo
+backgroundColor: string: Código hexadecimal que dicta el color del fondo del tablero. No se recomienda poner
+escalas de gris debido al color que toman los puntos al ir muriendo
+quadrilleColor: string: Codigo hexadecimal que dicta el color de los bordes de las casillas
+playersColorsIdle: array: Códigos hexadecimales que dictan el color de los jugadores
+playersColorsLit: array: Códigos hexadecimales que dictan el color de los jugadores cuando se iluminan
+
+Funciones principales:
+
+drawMap(): Se encarga de redibujar el canvas cada que pasa una acción. El drawMap() también dibuja a las cuadrillas que delimitan el mapa, los jugadores (por medio de la función drawPlayers() y los “cascos” (por medio de la función drawHelmets(), que indican la dirección a la que está mirando el jugador y los puntos. También maneja los colores de los puntos en base a su tiempo en pantalla.
+
+playerMovement(): Es un eventListener básico que permite que el jugador se mueva al presionar una tecla. Es la función responsable del pseudo-walk
+
+movementLogic(): Es el responsable de arreglar fallas en la posición del jugador (si llegasen a haber), maneja la lógica toroidal del tablero y permite que la geometría y funcionalidad del playerMovement() se aplique correctamente.
+
+trackTime(): Corre cada segundo, por lo cual es un temporizador (aunque uno muy arcaico)
+
+pointCollecting() y pointSpawner(): Se encargan de la lógica de los puntos, junto con el Match. Crean los puntos y les asignan sus valores de posición aleatorios para hacer del juego lo que es.
+
+Debido a que la optimización y facilidad general de las mecánicas es un pilar del juego, he decidido sacarle un apartado a ello:
+
+Optimización y acomodaciones:
+
+La función drawMap(), gracias a que fue diseñada para solo dibujar cuando pasa una acción importante (aparece/muere un punto, se mueve/cambia de color un jugador, o cada segundo para llevar el temporizador), permite que la taza de fotogramas (FPS, relativamente ya que forzadamente FPS = 1) sea virtualmente ilimitada sin sacrificar desempeño del sistema. 
+No se dibuja cada celda independientemente sino que se dibujan las cuadrillas con un mismo fondo para que cada compartimento parezca una celda independiente. Las celdas en sí son únicamente matemáticas.
+En vez de mirar si una celda tiene tanto al jugador como a un punto para determinar el puntaje, solo son necesarios j * k comparaciones, siendo j el número de jugadores y k la cantidad de puntos. Para cualquier valor jugable de n en una situación real  j * k será magnitudes menor que n*n.
+Gracias a la gran cantidad de variables customizables (en especial el tamaño del tablero y las variables de los puntos), la experiencia del juego se acomoda a la habilidad y ganas de desafío de los jugadores.
+
+Observaciones y retos:
+
+Debo admitir que la maña de hacer los códigos en inglés ha dificultado la redacción de este informe, pero también resultó más fácil hallar código de base para cosas que no entendía.
+El juego esta hecho 100% sin IA, como meta personal para todos mis juegos (a menos que dentro de “IA” también cuenten búsquedas en Google, lo cual está fuera de mi control
+Obviamente por limitaciones de JS no se puede poner n como un número ridículamente grande (más de 128 empieza a lagear), pero aun asi el juego es (para mi) n x n
+Para que el tablero no se saliera de la pantalla y las celdas tuviesen una cantidad entera de pixeles, con n grande el tablero es más pequeño que la pestaña (lo cual es recomendable a que fuera más grande, pero aun así se ve raro en práctica)
+Para que la mecánica match contase tuve que quitar la optimización que consistía en no mirar qué celdas tienen puntos sino en que coordenadas están los puntos.
+Sufrí de una forma horrible intentando hacer los cálculos de los “sprites” (coordenadas) de los jugadores y los puntos, ya que lo quiera o no las cuadrículas tienen un grosor. En el código hay unos, doces y cuatros por todo lado debido a ello
+Las líneas más largas del código son las que hacen que los puntos se oscurezcan, y odio que no haya otra forma de hacerlo, ya que toca convertir un valor de decimal a hexa, volverlo un string y repetirlo tres veces con un “#” para que de un color.
+El método mío de usar arreglos como clases tiene sus ventajas y desventajas pero siento que para el caso de este juego funcionó a favor por atributos como el length y poder hacer arreglos multidimensionales.
+JAMÁS QUIERO VOLVER A CENTRAR UN DIV
+
+No hay mucho lugar para “posibles mejoras” ya que mi versión final ideal del juego no se ha implementado.
+
+Conclusiones: 
+
+Ame desarrollar por fin el juego que llevo haciendo por aburrimiento desde hace 2 años y ampliarlo hasta donde está en este momento. Quedo conforme con las mecánicas que implementé y me entristece saber que nadie lo va a jugar porque nadie prestó cuidado cuando di las indicaciones de como instalarlo. Gracias al profe por permitirme usar el idioma con el que estoy más familiarizado en vez del quadrille.
